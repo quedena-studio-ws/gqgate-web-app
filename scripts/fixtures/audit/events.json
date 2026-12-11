@@ -1,0 +1,17 @@
+{
+  "actors": ["37ec8801-1520-4d20-9218-8c99f08a95ac", "506cc2bb-b420-48f3-bc01-069b5664886c"],
+  "applications": [
+    {"id":"cecdbe34-4cc1-4e2a-afd6-d3bd89aec318","code":"nomina","name":"Portal Nómina","baseUrl":"https://example.test/api","connectorType":"STANDARD","readTimeout":"PT3S","writeTimeout":"PT5S","status":"ENABLED","verified":true,"lastCheck":null},
+    {"id":"1b7f163d-aeb8-47d2-adfe-ab8cb15bf3f4","code":"tesoreria","name":"Gestor Tesorería","baseUrl":"https://example.test/api","connectorType":"STANDARD","readTimeout":"PT3S","writeTimeout":"PT5S","status":"ENABLED","verified":true,"lastCheck":null}
+  ],
+  "rows": [
+    {"action":"REMOVE_RESULT","result":"CONFIRMED","occurredAt":"2026-12-02T11:55:00Z","remoteUserId":"usr_9481a","remoteRoleId":"revisor_nomina","actor":0,"application":0},
+    {"action":"ASSIGN_RESULT","result":"REJECTED","occurredAt":"2026-12-02T11:42:00Z","remoteUserId":"usr_2210m","remoteRoleId":"operador_altas","actor":0,"application":0},
+    {"action":"ASSIGN_RESULT","result":"CONFIRMED","occurredAt":"2026-12-02T11:20:00Z","remoteUserId":"usr_9481a","remoteRoleId":"operador_altas","actor":0,"application":0},
+    {"action":"ASSIGN_RESULT","result":"UNCERTAIN","occurredAt":"2026-12-02T10:03:00Z","remoteUserId":"usr_6130c","remoteRoleId":"operador_altas","actor":0,"application":0},
+    {"action":"APPLICATION_CONNECTION_CHECKED","result":"SATISFACTORY","occurredAt":"2026-12-02T09:15:00Z","remoteUserId":null,"remoteRoleId":null,"actor":0,"application":0},
+    {"action":"APPLICATION_CONNECTION_CHECKED","result":"SATISFACTORY","occurredAt":"2026-12-01T17:42:00Z","remoteUserId":null,"remoteRoleId":null,"actor":0,"application":0},
+    {"action":"APPLICATION_CONNECTION_CHECKED","result":"SATISFACTORY","occurredAt":"2026-12-01T17:38:00Z","remoteUserId":null,"remoteRoleId":null,"actor":1,"application":1},
+    {"action":"REMOVE_RESULT","result":"CONFIRMED","occurredAt":"2026-12-01T16:50:00Z","remoteUserId":"usr_3055v","remoteRoleId":"revisor_nomina","actor":1,"application":0}
+  ]
+}
