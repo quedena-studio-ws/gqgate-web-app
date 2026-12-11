@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import GIcon from './GIcon.vue'
+import { useProfileMenu } from '../composables/useProfileMenu'
+defineProps<{ name: string; initials: string; roleLabel?: string }>()
+const emit = defineEmits<{ profile: []; signOut: [] }>()
+const { open, root, close } = useProfileMenu()
+</script>
+<template><div ref="root" class="relative"><button type="button" :aria-expanded="open" aria-label="Menú de perfil" class="flex items-center gap-3 rounded-md px-3 py-2 text-left outline-none focus-visible:shadow-glow-primary" @click="open = !open"><span class="flex size-8 items-center justify-center rounded-full bg-surface-container text-label-m text-text-secondary">{{ initials }}</span><span class="hidden sm:block"><span class="block text-label-l">{{ name }}</span><span v-if="roleLabel" class="block text-label-m text-text-secondary">{{ roleLabel }}</span></span><GIcon name="expand_more" :size="16" class="text-text-secondary" /></button><div v-if="open" class="absolute top-[calc(100%+2px)] right-0 z-40 w-56 rounded-lg border border-border-subtle bg-surface-card p-2 shadow-elevation-floating"><button type="button" class="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-label-l hover:bg-surface-container focus-visible:shadow-glow-primary focus-visible:outline-none" @click="close(); emit('profile')"><GIcon name="person" :size="16" />Mi perfil</button><div class="my-1 border-t border-border-subtle" /><button type="button" class="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-label-l text-danger-base hover:bg-danger-container focus-visible:shadow-glow-primary focus-visible:outline-none" @click="close(); emit('signOut')"><GIcon name="logout" :size="16" />Cerrar sesión</button></div></div></template>
