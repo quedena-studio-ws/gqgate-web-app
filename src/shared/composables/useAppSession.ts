@@ -13,7 +13,7 @@ export function useAppSession() {
  async function signOut() {
   const success = await session.signOut()
   if (success) {
-   toast.show('Sesión cerrada')
+   toast.show('Sesión cerrada', 'info', 'Tu sesión terminó. Vuelve a ingresar cuando quieras.')
    await router.push({ name: 'login' })
   } else toast.show('No se pudo cerrar la sesión', 'danger')
  }
