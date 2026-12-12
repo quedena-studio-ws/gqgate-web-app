@@ -1,0 +1,24 @@
+{
+	admin off
+	auto_https off
+}
+
+# PORT is set by the platform; API_UPSTREAM is the private gqgate-api address (scheme://host:port).
+:{$PORT:8080} {
+	encode gzip
+
+	# Same-origin API: the session cookie and CSRF token never cross sites.
+	handle /api/* {
+		reverse_proxy {$API_UPSTREAM} {
+			# The browser talks to this origin; drop Origin so the API does not apply CORS to proxied calls.
+			header_up -Origin
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

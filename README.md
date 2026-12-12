@@ -128,3 +128,7 @@ foundation placeholder. Keep credentials out of shell history and version contro
 API fixtures (not backend integration evidence). Its T1-AppShell and T1-ProfileMenu
 captures can be compared to B01/A03. Full live API integration and 64-screen visual
 acceptance belong to the integration task, after feature modules replace placeholders.
+
+## Deploy
+
+`Dockerfile` builds the SPA and serves it with Caddy (`Caddyfile`), which also proxies `/api/*` to `gqgate-api`, so the browser stays same-origin with the API (session cookie and CSRF token). Runtime variables: `PORT` (set by the platform, default `8080`) and `API_UPSTREAM`, the private API address, for example `http://gqgate-api.railway.internal:8080`.
