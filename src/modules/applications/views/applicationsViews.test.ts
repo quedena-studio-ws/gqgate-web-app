@@ -101,6 +101,16 @@ it('requires confirmation before disabling and renders disabled state and toast'
   expect(navigate).not.toHaveBeenCalled()
   expect(router.currentRoute.value.name).toBe('application-connection')
 })
+it('shows the stored last-check reason when enabling a disabled application is rejected', async () => {
+  const vm = connectionVm()
+  vm.data.value = { ...app, status: 'DISABLED', verified: false, lastCheck: { status: 'FAILED', reason: 'Connection check failed: INCOMPATIBLE', checkedAt: '2026-12-12T00:02:31Z', roleCardinality: 'MULTIPLE' } }
+  vm.error.value = { status: 422, title: 'Unprocessable', detail: 'Connection could not be verified; administration remains disabled' } as never
+  vm.checkVisible.value = true
+  vm.checkReason = computed(() => 'la aplicación no admite el contrato de conexión.')
+  vi.mocked(useApplicationConnection).mockReturnValue(vm)
+  await mount(ApplicationConnectionView, '/applications/payroll')
+  expect(screen.getByText('Motivo: la aplicación no admite el contrato de conexión.')).toBeInTheDocument()
+})
 it('routes context tabs by their agreed names', async () => {
   vi.mocked(useApplicationConnection).mockReturnValue(connectionVm())
   const router = await mount(ApplicationConnectionView, '/applications/payroll')

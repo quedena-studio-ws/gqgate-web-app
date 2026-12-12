@@ -39,7 +39,7 @@ async function confirmCredential() {
       <div v-if="disabled" class="mb-8">
         <GNotice class="!py-3 [&>span]:text-[16px] [&>span]:leading-5" tone="warning">La administración de {{ data.name }} está deshabilitada. GQ Gate no consulta ni cambia sus roles; la aplicación sigue funcionando con su autorización normal. Se conservan su configuración y su historial.</GNotice>
         <div class="mt-4 flex flex-wrap items-center gap-4"><GButton :loading="loading" @click="enable">Comprobar y habilitar</GButton><p class="text-body-m text-text-secondary">Se comprueba la conexión antes de habilitar. Si falla, sigue deshabilitada.</p></div>
-        <GNotice v-if="error && checkVisible" class="mt-4" tone="danger">{{ error.detail }}</GNotice>
+        <GNotice v-if="error && checkVisible" class="mt-4" tone="danger">{{ error.detail }}<p v-if="data.lastCheck?.reason" class="mt-1">Motivo: {{ checkReason }}</p></GNotice>
       </div>
       <section v-if="checkVisible && !disabled" class="mb-8 grid gap-4 rounded-lg bg-surface-card p-6 shadow-elevation-card" aria-live="polite">
         <div class="flex flex-wrap items-center gap-3"><GStatusDot :tone="checkSucceeded ? 'success' : 'danger'" :label="checkSucceeded ? 'Comprobación correcta' : 'Comprobación con falla'" /><p v-if="data.lastCheck" class="text-body-m text-text-secondary">Comprobada el {{ checkedAt }}</p></div>
