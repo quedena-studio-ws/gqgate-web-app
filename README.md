@@ -132,3 +132,7 @@ acceptance belong to the integration task, after feature modules replace placeho
 ## Deploy
 
 `Dockerfile` builds the SPA and serves it with Caddy (`Caddyfile`), which also proxies `/api/*` to `gqgate-api`, so the browser stays same-origin with the API (session cookie and CSRF token). Runtime variables: `PORT` (set by the platform, default `8080`) and `API_UPSTREAM`, the private API address, for example `http://gqgate-api.railway.internal:8080`.
+
+### Vercel
+
+`vercel.json` builds with Vite into `dist`, rewrites `/api/*` to `https://gqgate-api.quedena.studio/api/*` so the browser stays same-origin with the session cookie and CSRF token, and falls back to `index.html` for client routes. No environment variable is required (`VITE_API_BASE_URL` keeps its `/api/v1` default). On `gqgate-api`, set `CORS_ALLOWED_ORIGIN` to the web origin (for example `https://gqgate.quedena.studio`), because the rewrite forwards the browser `Origin` header.
