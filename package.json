@@ -15,7 +15,8 @@
     "format": "prettier --write src scripts *.ts *.json index.html README.md",
     "test": "vitest run",
     "test:watch": "vitest",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "e2e:live": "node scripts/e2e-live.mjs"
   },
   "dependencies": {
     "axios": "^1.22.0",
