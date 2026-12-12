@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.figma-ref/
+.worktrees/
+.git/
+.atl/
+odd/
+playwright-report/
+test-results/
+.env
+.env.local
