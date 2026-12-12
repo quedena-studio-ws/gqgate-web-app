@@ -3,7 +3,7 @@ import { toApiError, type ApiError } from '@/shared/http/httpClient'
 import { useToast } from '@/shared/composables/useToast'
 import { assignmentsService as service } from '../services/assignmentsService'
 import type { AccessChangeResource, Action, ApplicationResource, CreateAccessChangeResource, RemoteRole, RemoteUser } from '../types/Assignment'
-export function useUserAssignments(applicationId: () => string, userId: () => string) {
+export function useUserAssignments(applicationId: () => string, userId: () => string, emailHint: () => string | undefined = () => undefined) {
   const application = ref<ApplicationResource | null>(null)
   const data = ref<RemoteUser | null>(null)
   const currentRoles = ref<RemoteRole[]>([])
@@ -27,7 +27,7 @@ export function useUserAssignments(applicationId: () => string, userId: () => st
     const current = ++generation
     loading.value = true; error.value = null; data.value = null; currentRoles.value = []; rolesUnavailable.value = false; catalog.value = []; latest.value = null; intent.value = null; selectedRole.value = ''; modal.value = false
     try {
-      const [app, user, roles, available] = await Promise.all([service.getApplication(applicationId()), service.findUser(applicationId(), userId()), service.listUserRoles(applicationId(), userId()), service.listRoles(applicationId())])
+      const [app, user, roles, available] = await Promise.all([service.getApplication(applicationId()), service.findUser(applicationId(), userId(), emailHint()), service.listUserRoles(applicationId(), userId()), service.listRoles(applicationId())])
       if (current !== generation) return
       application.value = app; data.value = user; currentRoles.value = roles; catalog.value = available
     } catch (cause) { if (current === generation) error.value = toApiError(cause) }

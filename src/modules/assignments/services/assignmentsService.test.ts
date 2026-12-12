@@ -23,6 +23,19 @@ describe('assignments REST contract', () => {
     expect(await assignmentsService.findUser('app', 'u')).toEqual(user)
     expect(httpClient.get).toHaveBeenNthCalledWith(2, '/applications/app/users', { params: { query: 'u', page: 1, size: 100 } })
   })
+  it('looks the user up by the email hint first, since providers may filter by email only', async () => {
+    const user = { id: 'u', displayName: 'Lucía', email: 'l@example.test' }
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { content: [user], totalPages: 1 } })
+    expect(await assignmentsService.findUser('app', 'u', 'l@example.test')).toEqual(user)
+    expect(httpClient.get).toHaveBeenCalledTimes(1)
+    expect(httpClient.get).toHaveBeenCalledWith('/applications/app/users', { params: { query: 'l@example.test', page: 0, size: 100 } })
+  })
+  it('falls back to the id query when the email hint finds nobody', async () => {
+    const user = { id: 'u', displayName: 'Lucía', email: 'l@example.test' }
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { content: [], totalPages: 0 } }).mockResolvedValueOnce({ data: { content: [user], totalPages: 1 } })
+    expect(await assignmentsService.findUser('app', 'u', 'stale@example.test')).toEqual(user)
+    expect(httpClient.get).toHaveBeenNthCalledWith(2, '/applications/app/users', { params: { query: 'u', page: 0, size: 100 } })
+  })
   it('does not invent a missing directory user', async () => {
     vi.mocked(httpClient.get).mockResolvedValue({ data: { content: [], totalPages: 0 } })
     expect(await assignmentsService.findUser('app', 'missing')).toBeNull()

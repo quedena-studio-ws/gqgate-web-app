@@ -45,7 +45,7 @@ it('binds search, renders pagination, and exposes the disabled role-filter expla
   await fireEvent.click(screen.getByRole('button', { name: 'Página siguiente' })); expect(vm.setPage).toHaveBeenCalledWith(1)
   expect(screen.getByRole('button', { name: /Todos los roles/ })).toBeDisabled()
   expect(screen.getByText('Filtrar por rol aún no está disponible')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: /Ver asignaciones/ })).toHaveAttribute('href', '/applications/app/users/u')
+  expect(screen.getByRole('link', { name: /Ver asignaciones/ })).toHaveAttribute('href', '/applications/app/users/u?email=l@example.test')
 })
 it('opens assignment confirmation and sends only after confirmation', async () => {
   const vm = assignments(); vm.selectedRole.value = ''; vi.mocked(useUserAssignments).mockReturnValue(vm)

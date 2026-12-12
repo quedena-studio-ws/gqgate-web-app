@@ -14,15 +14,19 @@ export const assignmentsService = {
     return { change: response.data, replayed: response.status === 200 }
   },
   async reconcile(id: string): Promise<AccessChangeResource> { return (await httpClient.post<AccessChangeResource>(`${changePath(id)}/reconciliations`)).data },
-  async findUser(applicationId: string, userId: string): Promise<RemoteUser | null> {
-    let page = 0
-    let totalPages = 1
-    while (page < totalPages) {
-      const result = await assignmentsService.listUsers(applicationId, userId, page, 100)
-      const user = result.content.find(user => user.id === userId)
-      if (user) return user
-      totalPages = result.totalPages
-      page++
+  // Providers may filter `query` by email only, so an email hint (from the directory link) is tried before the id.
+  async findUser(applicationId: string, userId: string, emailHint?: string): Promise<RemoteUser | null> {
+    const queries = emailHint ? [emailHint, userId] : [userId]
+    for (const query of queries) {
+      let page = 0
+      let totalPages = 1
+      while (page < totalPages) {
+        const result = await assignmentsService.listUsers(applicationId, query, page, 100)
+        const user = result.content.find(user => user.id === userId)
+        if (user) return user
+        totalPages = result.totalPages
+        page++
+      }
     }
     return null
   },

@@ -12,7 +12,7 @@ import ChangeTimeline from '../components/ChangeTimeline.vue'
 import { useUserAssignments } from '../composables/useUserAssignments'
 import { useChangePresentation } from '../composables/useChangePresentation'
 const route = useRoute()
-const { application, data, currentRoles, rolesUnavailable, selectedRole, availableRoles, singleRole, loading, sending, error, latest, replayed, modal, selector, intent, modalTitle, load, refreshRoles, prepare, close, dismissResult, submit } = useUserAssignments(() => String(route.params.applicationId), () => String(route.params.userId))
+const { application, data, currentRoles, rolesUnavailable, selectedRole, availableRoles, singleRole, loading, sending, error, latest, replayed, modal, selector, intent, modalTitle, load, refreshRoles, prepare, close, dismissResult, submit } = useUserAssignments(() => String(route.params.applicationId), () => String(route.params.userId), () => typeof route.query.email === 'string' ? route.query.email : undefined)
 const { actionLabel, message } = useChangePresentation(() => latest.value, () => application.value?.name ?? 'La aplicación')
 const roleOptions = computed(() => availableRoles.value.map(role => ({ value: role.id, label: role.id })))
 const userTitle = computed(() => data.value?.displayName ?? String(route.params.userId))
