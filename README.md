@@ -24,15 +24,13 @@ require a real session cookie, or the mocked browser smoke described below.
 | `npm run format` | Prettier for source, scripts, root config and README |
 | `npm run test` | Deterministic Vitest suite, jsdom + Vue Testing Library |
 | `npm run test:watch` | Interactive tests |
-| `npm run build` | Type-check and production bundle in `.figma-ref/build/` |
+| `npm run build` | Type-check and production bundle in `dist/` |
 | `npm run preview` | Serve the production bundle |
 | `npm run screenshots` | Capture the configured routes with Playwright |
 | `node scripts/smoke.mjs` | Start `npm run dev`, exercise the shell using API fixtures, capture two PNGs and stop Vite |
 
-Build output is kept in the ignored reference directory so generated assets do
-not pollute source or the task's bounded edit surfaces. Deploy the contents of
-`.figma-ref/build` with SPA history fallback to `index.html` and a same-origin
-`/api` reverse proxy. Builds do not delete prior artifacts.
+Build output is generated in ignored `dist/`. Deploy its contents with SPA
+history fallback to `index.html` and a same-origin `/api` reverse proxy.
 
 ## Environment
 
@@ -132,6 +130,32 @@ acceptance belong to the integration task, after feature modules replace placeho
 ## Deploy
 
 `Dockerfile` builds the SPA and serves it with Caddy (`Caddyfile`), which also proxies `/api/*` to `gqgate-api`, so the browser stays same-origin with the API (session cookie and CSRF token). Runtime variables: `PORT` (set by the platform, default `8080`) and `API_UPSTREAM`, the private API address, for example `http://gqgate-api.railway.internal:8080`.
+
+### Browser security and integration tokens
+
+Both `Caddyfile` and `vercel.json` apply CSP, `X-Content-Type-Options: nosniff`
+and `Referrer-Policy: no-referrer` to all routes. Production CSP allows only
+same-origin scripts and API requests; Google Fonts CSS from
+`fonts.googleapis.com` and font files from `fonts.gstatic.com` are explicit
+exceptions. Inline styles remain allowed for presentation, but inline scripts,
+eval, embedded objects and framing are not.
+
+CSP compatibility is reasoned from the production entry points: `index.html`
+loads Google Fonts styles plus the Vite module entry; `src/main.ts` imports Vue,
+router, Pinia, toast and local CSS, which Vite bundles into same-origin
+`/assets/` JS/CSS. Icons and brand assets are same-origin. Axios uses the relative
+`/api/v1` base URL, so `connect-src 'self'` permits the API proxy. Keep that
+relative production API base URL. No inline script or eval is needed. Vite's
+development HMR and `vite preview` do not validate deployed response headers;
+this source/configuration analysis and the matching-header Vitest test are not
+a deployed-browser CSP smoke test.
+
+Applications register without a token and generate it on their connection screen.
+Only the SHA-256 hash is returned once, never the token. Copy is an explicit
+Clipboard API action, with selectable manual-copy fallback. The hash is kept in
+the screen's local ViewModel only and cleared on leave/unmount; lost hashes
+require regeneration. See `src/modules/applications/README.md` for rotation
+warnings and clipboard exposure considerations.
 
 ### Vercel
 
