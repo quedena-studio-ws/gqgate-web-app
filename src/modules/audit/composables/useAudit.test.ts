@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { effectScope, reactive, nextTick } from 'vue'
 import { useAudit } from './useAudit'
 import { auditService } from '../services/auditService'
-import type { AuditEventResource, Page } from '../types/AuditEvent'
+import { actionOptions, type AuditEventResource, type Page } from '../types/AuditEvent'
 const route = reactive({ query: {} as Record<string, string> })
 const push = vi.fn(async ({ query }: { query: Record<string, string> }) => { route.query = query })
 vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push }) }))
@@ -48,10 +48,26 @@ it('maps backend strings and identifiers, linking only assignment correlations',
   const scope = effectScope()
   const vm = scope.run(() => useAudit())!
   await vm.load()
-  expect(vm.rows.value[0]).toMatchObject({ title: 'Retirar revisor_nomina a usr_9481a', subtitle: 'actor-id · usr_9481a', result: 'Por confirmar', tone: 'warning', changeId: 'change-id', time: '02/12/2026 11:55' })
+  expect(vm.rows.value[0]).toMatchObject({ title: 'Retirar revisor_nomina a usr_9481a', subtitle: 'actor-id, usr_9481a', result: 'Por confirmar', tone: 'warning', changeId: 'change-id', time: '02/12/2026 11:55' })
   expect(vm.rows.value[1]).toMatchObject({ title: 'Comprobar conexión', result: 'Correcta', tone: 'success', changeId: null })
   expect(vm.rows.value[2]).toMatchObject({ title: 'FUTURE_ACTION', result: 'FUTURE_RESULT', tone: 'neutral', changeId: null })
   scope.stop()
+})
+it.each([
+  ['APPLICATION_TOKEN_GENERATED', 'Token generado'],
+  ['APPLICATION_TOKEN_REGENERATED', 'Token regenerado'],
+  ['APPLICATION_CREDENTIAL_REPLACED', 'Reemplazar credencial'],
+])('labels token and historical audit action %s', async (action, label) => {
+  const event: AuditEventResource = { id: '1', eventId: 'event', occurredAt: '2026-12-02T11:55:00Z', actorId: 'actor', sourceContext: 'applications', action, result: 'REGISTERED', applicationId: 'app', remoteUserId: null, remoteRoleId: null, correlationId: 'correlation', detail: null }
+  vi.mocked(auditService.list).mockResolvedValue({ content: [event], page: 0, size: 8, totalElements: 1, totalPages: 1 })
+  const scope = effectScope()
+  try {
+    const vm = scope.run(() => useAudit())!
+    await vm.load()
+    expect(vm.rows.value[0]).toMatchObject({ title: label, changeId: null, subtitle: 'actor, app' })
+    if (action === 'APPLICATION_CREDENTIAL_REPLACED') expect(actionOptions.some(option => option.value === action)).toBe(false)
+    else expect(actionOptions).toContainEqual({ value: action, label })
+  } finally { scope.stop() }
 })
 it('ignores an obsolete response after navigation', async () => {
   let resolveOld!: (page: Page<AuditEventResource>) => void

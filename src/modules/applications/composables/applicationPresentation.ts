@@ -8,12 +8,12 @@ export function applicationStatus(app: ApplicationResource): { label: string; to
   return { label: 'Conectada', tone: 'success' }
 }
 export function lastCheckText(app: ApplicationResource, full = false, checked = false): string {
-  if (!app.lastCheck) return 'Aún sin comprobar'
+  if (!app.lastCheck) return 'Sin comprobar'
   const date = new Date(app.lastCheck.checkedAt)
   const parts = new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(date)
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(value => value.type === type)?.value ?? ''
   const day = `${part('day').padStart(2, '0')}/${part('month').padStart(2, '0')}${full ? '/' + part('year') : ''}`
   const time = new Intl.DateTimeFormat('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date)
   if (checked) return `${day} a las ${time}`
-  return `${day} ${time} · ${app.lastCheck.status === 'SATISFACTORY' ? 'correcta' : 'con falla'}`
+  return `${day} ${time}, ${app.lastCheck.status === 'SATISFACTORY' ? 'correcta' : 'con falla'}`
 }

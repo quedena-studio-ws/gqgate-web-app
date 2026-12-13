@@ -20,9 +20,9 @@ describe('applications REST contract', () => {
     expect(await applicationsService.get('app-id')).toEqual(resource)
     expect(httpClient.get).toHaveBeenCalledWith('/applications/app-id')
   })
-  it('registers with a write-only credential and ISO durations', async () => {
+  it('registers without a credential and with ISO durations', async () => {
     vi.mocked(httpClient.post).mockResolvedValue({ data: resource })
-    const payload = { ...config, code: 'payroll', credential: 'test-credential' }
+    const payload = { ...config, code: 'payroll' }
     expect(await applicationsService.register(payload)).toEqual(resource)
     expect(httpClient.post).toHaveBeenCalledWith('/applications', payload)
   })
@@ -30,11 +30,6 @@ describe('applications REST contract', () => {
     vi.mocked(httpClient.put).mockResolvedValue({ data: resource })
     expect(await applicationsService.update('app-id', config)).toEqual(resource)
     expect(httpClient.put).toHaveBeenCalledWith('/applications/app-id', config)
-  })
-  it('replaces the credential', async () => {
-    vi.mocked(httpClient.put).mockResolvedValue({ data: resource })
-    expect(await applicationsService.replaceCredential('app-id', { credential: 'replacement' })).toEqual(resource)
-    expect(httpClient.put).toHaveBeenCalledWith('/applications/app-id/credential', { credential: 'replacement' })
   })
   it('checks the connection without inventing diagnostic fields', async () => {
     vi.mocked(httpClient.post).mockResolvedValue({ data: resource })
@@ -49,6 +44,6 @@ describe('applications REST contract', () => {
   it.each([400, 409, 422])('preserves ProblemDetail status %s, detail and optional field errors', async status => {
     const problem = { status, title: 'Rejected', detail: 'Application request rejected', fieldErrors: { baseUrl: 'Destination rejected' } }
     vi.mocked(httpClient.post).mockRejectedValue(problem)
-    await expect(applicationsService.register({ ...config, code: 'payroll', credential: 'test' })).rejects.toEqual(problem)
+    await expect(applicationsService.register({ ...config, code: 'payroll' })).rejects.toEqual(problem)
   })
 })

@@ -1,7 +1,7 @@
-import { computed, ref } from 'vue'
+import { computed, getCurrentScope, onScopeDispose, ref } from 'vue'
 import { toApiError, type ApiError } from '@/shared/http/httpClient'
 import { applicationsService } from '../services/applicationsService'
-import type { ApplicationResource } from '../types/Application'
+import type { ApplicationResource, GeneratedToken } from '../types/Application'
 import { applicationStatus, lastCheckText } from './applicationPresentation'
 
 export function useApplicationConnection() {
@@ -9,19 +9,38 @@ export function useApplicationConnection() {
   const loading = ref(false)
   const error = ref<ApiError | null>(null)
   const checkVisible = ref(false)
-  const credentialOpen = ref(false)
-  const credential = ref('')
-  const credentialRejected = ref(false)
-  const credentialError = ref<string | null>(null)
+  const generatedToken = ref<GeneratedToken | null>(null)
+  const generating = ref(false)
+  const hashOpen = ref(false)
+  const copied = ref(false)
+  const copyFallback = ref(false)
+  const regenerateOpen = ref(false)
+  const confirmationCode = ref('')
+  const connected = computed(() => data.value?.lastCheck?.status === 'SATISFACTORY' && !!data.value?.verified)
+  const canRegenerate = computed(() => regenerateOpen.value && (!connected.value || confirmationCode.value === data.value?.code))
+  const generatedAtText = computed(() => {
+    const timestamp = generatedToken.value?.generatedAt ?? data.value?.tokenGeneratedAt
+    if (!timestamp) return ''
+    const date = new Date(timestamp)
+    const day = new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
+    const time = new Intl.DateTimeFormat('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date)
+    return `Generado el ${day} a las ${time}. GQ Gate lo guarda cifrado y no lo muestra.`
+  })
+  const hashInstructions = computed(() => `Crea en ${data.value?.name} la variable de entorno ${generatedToken.value?.environmentVariable} y pega este hash como valor. Luego reinicia la aplicación y usa Comprobar conexión.`)
   const disableOpen = ref(false)
-  const status = computed(() => data.value ? applicationStatus(data.value) : { label: '', tone: 'neutral' as const })
+  const status = computed(() => {
+    if (!data.value) return { label: '', tone: 'neutral' as const }
+    if (!data.value.tokenConfigured) return { label: 'Token pendiente', tone: 'warning' as const }
+    if (!data.value.lastCheck) return { label: 'Token generado', tone: 'info' as const }
+    return applicationStatus(data.value)
+  })
   const lastCheck = computed(() => data.value ? lastCheckText(data.value) : '')
   const fullLastCheck = computed(() => data.value ? lastCheckText(data.value, true) : '')
   const checkedAt = computed(() => data.value ? lastCheckText(data.value, true, true) : '')
   const checkReason = computed(() => {
     const reason = data.value?.lastCheck?.reason ?? error.value?.detail ?? ''
     const reasons: Record<string, string> = {
-      'Connection check failed: UNAUTHORIZED': 'la aplicación rechazó la credencial.',
+      'Connection check failed: UNAUTHORIZED': 'la aplicación rechazó el token.',
       'Connection check failed: TIMEOUT': 'la aplicación no respondió a tiempo.',
       'Connection check failed: UNAVAILABLE': 'la aplicación no está disponible.',
       'Connection check failed: INCOMPATIBLE': 'la aplicación no admite el contrato de conexión.',
@@ -39,7 +58,8 @@ export function useApplicationConnection() {
     data.value = null
     error.value = null
     checkVisible.value = false
-    closeCredential()
+    clearToken()
+    closeRegenerate()
     disableOpen.value = false
     try {
       const result = await applicationsService.get(id)
@@ -71,7 +91,7 @@ export function useApplicationConnection() {
     } finally { if (current === generation) loading.value = false }
   }
   async function check() {
-    if (loading.value || !data.value) return false
+    if (loading.value || !data.value?.tokenConfigured) return false
     const current = generation
     const result = await mutate(app => applicationsService.check(app.id), true)
     if (current !== generation) return false
@@ -79,7 +99,7 @@ export function useApplicationConnection() {
     return result && !!checkSucceeded.value
   }
   async function enable() {
-    if (loading.value || !data.value) return false
+    if (loading.value || !data.value?.tokenConfigured) return false
     const current = generation
     const result = await mutate(app => applicationsService.setAdministration(app.id, { enabled: true }), true)
     if (current !== generation) return false
@@ -91,34 +111,63 @@ export function useApplicationConnection() {
     if (result) disableOpen.value = false
     return result
   }
-  function openCredential() {
+  function clearToken() {
+    generatedToken.value = null
+    hashOpen.value = false
+    copied.value = false
+    copyFallback.value = false
+    generating.value = false
+  }
+  function clearSensitive() {
+    ++generation
+    clearToken()
+    closeRegenerate()
+  }
+  if (getCurrentScope()) onScopeDispose(clearSensitive)
+  function openRegenerate() {
+    if (loading.value || !data.value?.tokenConfigured) return
     error.value = null
-    credential.value = ''
-    credentialRejected.value = false
-    credentialError.value = null
-    credentialOpen.value = true
+    confirmationCode.value = ''
+    regenerateOpen.value = true
   }
-  function closeCredential() {
-    credentialOpen.value = false
-    credential.value = ''
-    credentialRejected.value = false
-    credentialError.value = null
+  function closeRegenerate() {
+    regenerateOpen.value = false
+    confirmationCode.value = ''
   }
-  async function replaceCredential() {
-    if (loading.value || !data.value) return false
+  async function generateToken() {
+    if (loading.value || !data.value || (data.value.tokenConfigured && !canRegenerate.value)) return false
     const current = generation
-    if (!credential.value.trim()) {
-      credentialError.value = 'Pega la nueva credencial.'
-      return false
-    }
-    const result = await mutate(app => applicationsService.replaceCredential(app.id, { credential: credential.value }))
-    if (current !== generation) return false
-    if (result) closeCredential()
-    else {
-      credentialRejected.value = error.value?.status === 422
-      credentialError.value = credentialRejected.value ? 'Se conserva la credencial anterior.' : error.value?.detail ?? null
-    }
+    // Once replacement starts, never offer a hash for the now-invalid old token.
+    clearToken()
+    generating.value = true
+    const result = await mutate(async app => {
+      const response = await applicationsService.generateToken(app.id)
+      if (current === generation) {
+        generatedToken.value = response
+        hashOpen.value = true
+        checkVisible.value = false
+        closeRegenerate()
+      }
+      return response.application
+    })
+    if (current === generation) generating.value = false
     return result
   }
-  return { data, loading, error, status, lastCheck, fullLastCheck, checkedAt, checkReason, disabled, checkSucceeded, checkVisible, credentialOpen, credential, credentialRejected, credentialError, disableOpen, load, check, enable, disable, openCredential, closeCredential, replaceCredential }
+  async function copyHash() {
+    const token = generatedToken.value
+    if (!token) return false
+    copied.value = false
+    copyFallback.value = false
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
+      await navigator.clipboard.writeText(token.tokenSha256)
+      if (generatedToken.value !== token) return false
+      copied.value = true
+      return true
+    } catch {
+      if (generatedToken.value === token) copyFallback.value = true
+      return false
+    }
+  }
+  return { data, loading, error, status, lastCheck, fullLastCheck, checkedAt, checkReason, disabled, checkSucceeded, checkVisible, disableOpen, load, check, enable, disable, generatedToken, generating, hashOpen, copied, copyFallback, regenerateOpen, confirmationCode, connected, canRegenerate, generatedAtText, hashInstructions, openRegenerate, closeRegenerate, generateToken, copyHash, clearSensitive }
 }
