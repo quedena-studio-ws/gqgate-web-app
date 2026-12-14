@@ -6,7 +6,7 @@ import { useApplicationConnection } from './useApplicationConnection'
 import type { ApplicationResource } from '../types/Application'
 
 vi.mock('../services/applicationsService')
-const application: ApplicationResource = { id: 'payroll', code: 'app_nomina_prod', name: 'Portal Nómina', baseUrl: 'https://nomina.empresa.com/admin', connectorType: 'STANDARD', readTimeout: 'PT3S', writeTimeout: 'PT5S', status: 'ENABLED', verified: true, lastCheck: { status: 'SATISFACTORY', reason: null, checkedAt: '2026-12-01T17:42:00Z', roleCardinality: 'MULTIPLE' } }
+const application: ApplicationResource = { id: 'payroll', code: 'app_nomina_prod', name: 'Portal Nómina', baseUrl: 'https://nomina.empresa.com/admin', connectorType: 'STANDARD', readTimeout: 'PT3S', writeTimeout: 'PT5S', status: 'ENABLED', verified: true, tokenConfigured: true, tokenGeneratedAt: '2026-12-01T17:42:00Z', lastCheck: { status: 'SATISFACTORY', reason: null, checkedAt: '2026-12-01T17:42:00Z', roleCardinality: 'MULTIPLE' } }
 beforeEach(() => vi.resetAllMocks())
 it('loads applications and derives summary and status from API state', async () => {
   vi.mocked(applicationsService.list).mockResolvedValue([application, { ...application, id: 'new', verified: false, status: 'DISABLED', lastCheck: null }])
@@ -15,7 +15,7 @@ it('loads applications and derives summary and status from API state', async () 
   expect(vm.loading.value).toBe(true)
   await pending
   expect(vm.loading.value).toBe(false)
-  expect(vm.summary.value).toBe('2 registradas · 1 conectada · 1 sin comprobar')
+  expect(vm.summary.value).toBe('2 registradas, 1 conectada, 1 sin comprobar')
   expect(vm.cards.value.map(card => card.status.label)).toEqual(['Conectada', 'Sin comprobar'])
 })
 it('renders all four status edges and summarizes server state without counts', async () => {
@@ -31,14 +31,14 @@ it('renders all four status edges and summarizes server state without counts', a
     { label: 'Conectada', tone: 'success' }, { label: 'Con falla', tone: 'danger' },
     { label: 'Deshabilitada', tone: 'neutral' }, { label: 'Sin comprobar', tone: 'neutral' },
   ])
-  expect(vm.summary.value).toBe('4 registradas · 1 conectada · 1 con falla · 1 deshabilitada · 1 sin comprobar')
+  expect(vm.summary.value).toBe('4 registradas, 1 conectada, 1 con falla, 1 deshabilitada, 1 sin comprobar')
 })
 it('marks edited configuration as unverified rather than connected from its historical check', async () => {
   vi.mocked(applicationsService.list).mockResolvedValue([{ ...application, verified: false }])
   const vm = useApplications()
   await vm.load()
   expect(vm.cards.value[0]?.status.label).toBe('Sin comprobar')
-  expect(vm.summary.value).toBe('1 registrada · 1 sin comprobar')
+  expect(vm.summary.value).toBe('1 registrada, 1 sin comprobar')
 })
 it('exposes list failure without fake applications', async () => {
   vi.mocked(applicationsService.list).mockRejectedValue({ status: 500, detail: 'Unavailable' })
@@ -50,20 +50,20 @@ it('exposes list failure without fake applications', async () => {
 it('validates required fields before sending any registration', async () => {
   const vm = useApplicationForm()
   expect(await vm.save()).toBeNull()
-  expect(vm.fieldErrors.value).toMatchObject({ code: expect.any(String), name: expect.any(String), baseUrl: expect.any(String), credential: 'Falta la credencial. Pégala para registrar la aplicación.' })
+  expect(vm.fieldErrors.value).toMatchObject({ code: expect.any(String), name: expect.any(String), baseUrl: expect.any(String) })
   expect(applicationsService.register).not.toHaveBeenCalled()
 })
-it('registers with durations converted from milliseconds and clears credentials', async () => {
+it('registers with durations converted from milliseconds without credentials', async () => {
   vi.mocked(applicationsService.register).mockResolvedValue(application)
   const vm = useApplicationForm()
-  Object.assign(vm.form.value, { code: application.code, name: application.name, baseUrl: application.baseUrl, credential: 'test-secret', readTimeout: '3000', writeTimeout: '5000' })
+  Object.assign(vm.form.value, { code: application.code, name: application.name, baseUrl: application.baseUrl, readTimeout: '3000', writeTimeout: '5000' })
   expect(await vm.save()).toEqual(application)
-  expect(applicationsService.register).toHaveBeenCalledWith({ code: application.code, name: application.name, baseUrl: application.baseUrl, connectorType: 'STANDARD', credential: 'test-secret', readTimeout: 'PT3S', writeTimeout: 'PT5S' })
-  expect(vm.form.value.credential).toBe('')
+  expect(applicationsService.register).toHaveBeenCalledWith({ code: application.code, name: application.name, baseUrl: application.baseUrl, connectorType: 'STANDARD', readTimeout: 'PT3S', writeTimeout: 'PT5S' })
+  expect(vm.form.value).not.toHaveProperty('credential')
 })
 it.each([0, -1, 0.5, Number.MAX_SAFE_INTEGER + 1])('rejects invalid millisecond timeout %s without a request', async timeout => {
   const vm = useApplicationForm()
-  Object.assign(vm.form.value, { code: 'code', name: 'Name', baseUrl: 'https://example.com', credential: 'test', readTimeout: String(timeout) })
+  Object.assign(vm.form.value, { code: 'code', name: 'Name', baseUrl: 'https://example.com', readTimeout: String(timeout) })
   expect(await vm.save()).toBeNull()
   expect(vm.fieldErrors.value.readTimeout).toBeTruthy()
   expect(applicationsService.register).not.toHaveBeenCalled()
@@ -71,7 +71,7 @@ it.each([0, -1, 0.5, Number.MAX_SAFE_INTEGER + 1])('rejects invalid millisecond 
 it.each([['code', 80, true], ['code', 81, false], ['name', 150, true], ['name', 151, false]] as const)('validates the backend %s length boundary %s', async (field, length, accepted) => {
   vi.mocked(applicationsService.register).mockResolvedValue(application)
   const vm = useApplicationForm()
-  Object.assign(vm.form.value, { code: 'code', name: 'Name', baseUrl: 'https://example.com', credential: 'test' })
+  Object.assign(vm.form.value, { code: 'code', name: 'Name', baseUrl: 'https://example.com' })
   vm.form.value[field] = 'a'.repeat(length)
   const result = await vm.save()
   expect(result !== null).toBe(accepted)
@@ -81,7 +81,7 @@ it.each([['code', 80, true], ['code', 81, false], ['name', 150, true], ['name', 
 it('maps duplicate code without changing the application or navigating', async () => {
   vi.mocked(applicationsService.register).mockRejectedValue({ status: 409, detail: 'Application code already exists' })
   const vm = useApplicationForm()
-  Object.assign(vm.form.value, { code: 'duplicate', name: 'Name', baseUrl: 'http://localhost:8080/admin', credential: 'test' })
+  Object.assign(vm.form.value, { code: 'duplicate', name: 'Name', baseUrl: 'http://localhost:8080/admin' })
   expect(await vm.save()).toBeNull()
   expect(vm.fieldErrors.value.code).toBe('Ya existe una aplicación con este código. Elige otro.')
   expect(vm.data.value).toBeNull()
@@ -160,7 +160,7 @@ it('uses reactive route identity and clears the old form when switching applicat
   await vm.load()
   expect(vm.data.value).toBeNull()
   expect(vm.form.value.code).toBe('')
-  expect(vm.form.value.credential).toBe('')
+  expect(vm.form.value).not.toHaveProperty('credential')
 })
 it('does not show a stale check result after switching applications', async () => {
   let finish!: (result: ApplicationResource) => void
@@ -182,23 +182,4 @@ it('does not treat a 200 FAILED resource as a successful check', async () => {
   await vm.load('payroll')
   expect(await vm.check()).toBe(false)
   expect(vm.checkSucceeded.value).toBe(false)
-})
-it('preserves configuration and credential on 422 replacement; clears on close and success', async () => {
-  vi.mocked(applicationsService.get).mockResolvedValue(application)
-  vi.mocked(applicationsService.replaceCredential).mockRejectedValueOnce({ status: 422, detail: 'Rejected' }).mockResolvedValueOnce(application)
-  const vm = useApplicationConnection()
-  await vm.load('payroll')
-  vm.openCredential()
-  vm.credential.value = 'new-test-secret'
-  expect(await vm.replaceCredential()).toBe(false)
-  expect(vm.credentialRejected.value).toBe(true)
-  expect(vm.data.value).toEqual(application)
-  expect(vm.credentialOpen.value).toBe(true)
-  expect(await vm.replaceCredential()).toBe(true)
-  expect(vm.credential.value).toBe('')
-  expect(vm.credentialOpen.value).toBe(false)
-  vm.openCredential()
-  vm.credential.value = 'discarded'
-  vm.closeCredential()
-  expect(vm.credential.value).toBe('')
 })

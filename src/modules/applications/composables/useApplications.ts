@@ -18,7 +18,7 @@ export function useApplications() {
       const count = cards.value.filter(card => card.status.label === label).length
       if (count) parts.push(`${count} ${count === 1 ? singular : plural}`)
     }
-    return parts.join(' · ')
+    return parts.join(', ')
   })
   async function load() {
     if (loading.value) return
