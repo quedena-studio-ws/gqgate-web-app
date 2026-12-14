@@ -27,6 +27,7 @@ require a real session cookie, or the mocked browser smoke described below.
 | `npm run build` | Type-check and production bundle in `dist/` |
 | `npm run preview` | Serve the production bundle |
 | `npm run screenshots` | Capture the configured routes with Playwright |
+| `npm run e2e:live` | Exercise the real local GQ Gate and wallet flow; requires a wallet reconfiguration command |
 | `node scripts/smoke.mjs` | Start `npm run dev`, exercise the shell using API fixtures, capture two PNGs and stop Vite |
 
 Build output is generated in ignored `dist/`. Deploy its contents with SPA
@@ -126,6 +127,42 @@ foundation placeholder. Keep credentials out of shell history and version contro
 API fixtures (not backend integration evidence). Its T1-AppShell and T1-ProfileMenu
 captures can be compared to B01/A03. Full live API integration and 64-screen visual
 acceptance belong to the integration task, after feature modules replace placeholders.
+
+## Live E2E
+
+`npm run e2e:live` starts Vite and exercises the real local GQ Gate API
+(port 8080) and seeded wallet (port 8081), including registration, token generation,
+connection enablement, role changes, audit and sign-out. It is not a mocked test
+and requires both backends plus an installed Playwright Chromium browser.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `WALLET_RECONFIGURE_CMD` | unset; required | Trusted shell command that applies the new hash and restarts the wallet. It receives the hash as `GQGATE_TOKEN_SHA256`. Without it the runner fails before starting Vite or registering an application. |
+| `WALLET_HASH_FILE` | `/tmp/gq-e2e/wallet-token-sha256` | File written with the generated SHA-256 hash before running the restart command. Parent directories are created; newly created files use mode 0600. |
+| `WALLET_HEALTH_URL` | `http://localhost:8081/actuator/health` | Readiness endpoint that must return HTTP 200 within 120 seconds after the restart command succeeds. |
+| `E2E_PORT` | Vite default | Optional strict port for the runner's Vite server. |
+| `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` | bundled revision | Optional existing Chromium executable. |
+
+Set `WALLET_RECONFIGURE_CMD` in your shell to your local restart/configuration
+command before running `npm run e2e:live`. The command must actually apply
+`GQGATE_TOKEN_SHA256` to the wallet process (or configure it from
+`WALLET_HASH_FILE`) and restart it; a health check alone does not configure the
+hash. Merely inheriting an environment variable in a container restart command
+does not necessarily update the container's configured environment.
+
+The runner registers without a credential, generates the token in the connection
+screen, reads the one-time hash panel, writes the hash file, executes the command,
+waits for health, then uses Comprobar y habilitar. The raw token never leaves
+GQ Gate. Role verification goes through GQ Gate's own API using the browser's
+session, not direct authenticated wallet requests. No wallet token file is needed.
+
+The hash file is an explicit local test handoff, not browser persistence. Treat
+it and `.figma-ref/actual-e2e/` screenshots as sensitive local artifacts: a
+generation/failure capture can contain the one-time hash. Do not publish them.
+Restart-command output is suppressed so it cannot accidentally print the hash.
+This runner is not exercised by `npm test`; deterministic tests mock its filesystem,
+process and HTTP boundaries, and syntax can be checked with
+`node --check scripts/e2e-live.mjs`.
 
 ## Deploy
 
