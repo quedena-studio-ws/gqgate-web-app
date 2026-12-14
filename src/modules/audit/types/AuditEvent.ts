@@ -27,16 +27,21 @@ export const actionOptions: AuditOption[] = [
   { value: 'ASSIGN_RESULT', label: 'Asignar rol' },
   { value: 'REMOVE_RESULT', label: 'Retirar rol' },
   { value: 'APPLICATION_CONNECTION_CHECKED', label: 'Comprobar conexión' },
+  { value: 'APPLICATION_TOKEN_GENERATED', label: 'Token generado' },
+  { value: 'APPLICATION_TOKEN_REGENERATED', label: 'Token regenerado' },
   { value: 'ASSIGN_INTENT', label: 'Preparar asignación' },
   { value: 'REMOVE_INTENT', label: 'Preparar retiro' },
   { value: 'ASSIGN_RECONCILIATION', label: 'Conciliar asignación' },
   { value: 'REMOVE_RECONCILIATION', label: 'Conciliar retiro' },
   { value: 'APPLICATION_REGISTERED', label: 'Registrar aplicación' },
   { value: 'APPLICATION_UPDATED', label: 'Editar aplicación' },
-  { value: 'APPLICATION_CREDENTIAL_REPLACED', label: 'Reemplazar credencial' },
   { value: 'APPLICATION_ADMINISTRATION_ENABLE_REQUESTED', label: 'Habilitar administración' },
   { value: 'APPLICATION_ADMINISTRATION_DISABLED', label: 'Deshabilitar administración' },
 ]
+export const actionLabels: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(actionOptions.map(option => [option.value, option.label])),
+  APPLICATION_CREDENTIAL_REPLACED: 'Reemplazar credencial',
+}
 export const resultOptions: AuditOption[] = [
   { value: '', label: 'Todos' }, { value: 'CONFIRMED', label: 'Confirmada' },
   { value: 'REJECTED', label: 'Rechazada' }, { value: 'UNCERTAIN', label: 'Por confirmar' },

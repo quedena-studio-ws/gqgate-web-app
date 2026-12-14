@@ -50,6 +50,9 @@ it('binds search, renders pagination, and exposes the disabled role-filter expla
 it('opens assignment confirmation and sends only after confirmation', async () => {
   const vm = assignments(); vm.selectedRole.value = ''; vi.mocked(useUserAssignments).mockReturnValue(vm)
   render(UserAssignmentsView, { global: { plugins: [await routerAt('/applications/app/users/u')] } })
+  expect(screen.getByText('Portal Nómina: Asignaciones')).toBeInTheDocument()
+  expect(screen.getByText('l@example.test, u')).toBeInTheDocument()
+  expect(screen.getByText('Roles actuales')).toHaveTextContent(/^Roles actuales \(1\)$/)
   expect(screen.getByRole('button', { name: 'Asignar rol' })).toBeDisabled()
   await fireEvent.click(screen.getByRole('button', { name: 'Rol disponible' }))
   expect(screen.getByRole('dialog', { name: 'Rol disponible' })).toBeInTheDocument()
@@ -71,6 +74,7 @@ it('links pending changes to operation tracking', async () => {
   render(UserAssignmentsView, { global: { plugins: [await routerAt('/applications/app/users/u')] } })
   expect(screen.getByRole('link', { name: /Ver operación/ })).toHaveAttribute('href', '/access-changes/op')
   expect(screen.getByText('Por confirmar')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Asignar rol: operator' })).toBeInTheDocument()
 })
 it('reconciles via its explicit action and states that it never resends', async () => {
   const reconcile = vi.fn()

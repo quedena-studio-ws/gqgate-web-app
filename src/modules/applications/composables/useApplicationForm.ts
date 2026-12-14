@@ -12,7 +12,7 @@ export function useApplicationForm(applicationId?: MaybeRefOrGetter<string | und
   const loading = ref(false)
   const error = ref<ApiError | null>(null)
   const fieldErrors = ref<Record<string, string>>({})
-  const emptyForm = () => ({ code: '', name: '', baseUrl: '', connectorType: 'STANDARD' as const, credential: '', readTimeout: '', writeTimeout: '' })
+  const emptyForm = () => ({ code: '', name: '', baseUrl: '', connectorType: 'STANDARD' as const, readTimeout: '', writeTimeout: '' })
   const form = ref(emptyForm())
   let generation = 0
   async function load() {
@@ -28,7 +28,7 @@ export function useApplicationForm(applicationId?: MaybeRefOrGetter<string | und
       const app = await applicationsService.get(id)
       if (current !== generation) return
       data.value = app
-      form.value = { code: app.code, name: app.name, baseUrl: app.baseUrl, connectorType: app.connectorType, credential: '', readTimeout: milliseconds(app.readTimeout), writeTimeout: milliseconds(app.writeTimeout) }
+      form.value = { code: app.code, name: app.name, baseUrl: app.baseUrl, connectorType: app.connectorType, readTimeout: milliseconds(app.readTimeout), writeTimeout: milliseconds(app.writeTimeout) }
     } catch (cause) { if (current === generation) error.value = toApiError(cause) }
     finally { if (current === generation) loading.value = false }
   }
@@ -42,7 +42,6 @@ export function useApplicationForm(applicationId?: MaybeRefOrGetter<string | und
       const url = new URL(value.baseUrl)
       if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password || url.search || url.hash) throw new Error('Invalid URL')
     } catch { fields.baseUrl = 'Escribe una dirección válida con http:// o https://.' }
-    if (!id && !value.credential.trim()) fields.credential = 'Falta la credencial. Pégala para registrar la aplicación.'
     for (const key of ['readTimeout', 'writeTimeout'] as const) {
       if (value[key] !== '' && (!Number.isSafeInteger(Number(value[key])) || Number(value[key]) < 1)) fields[key] = 'Usa un número entero de milisegundos mayor que cero.'
     }
@@ -69,10 +68,9 @@ export function useApplicationForm(applicationId?: MaybeRefOrGetter<string | und
     try {
       const saved = id
         ? await applicationsService.update(id, payload)
-        : await applicationsService.register({ ...payload, code: value.code, credential: value.credential })
+        : await applicationsService.register({ ...payload, code: value.code })
       if (current !== generation) return null
       data.value = saved
-      form.value.credential = ''
       return saved
     } catch (cause) {
       if (current !== generation) return null

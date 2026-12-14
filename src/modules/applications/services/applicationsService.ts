@@ -1,5 +1,5 @@
 import { httpClient } from '@/shared/http/httpClient'
-import type { ApplicationResource, RegisterApplicationResource, UpdateApplicationResource, ReplaceApplicationCredentialResource, SetApplicationAdministrationResource } from '../types/Application'
+import type { ApplicationResource, RegisterApplicationResource, UpdateApplicationResource, GeneratedToken, SetApplicationAdministrationResource } from '../types/Application'
 
 export const applicationsService = {
   async list(): Promise<ApplicationResource[]> {
@@ -14,8 +14,8 @@ export const applicationsService = {
   async update(id: string, payload: UpdateApplicationResource): Promise<ApplicationResource> {
     return (await httpClient.put<ApplicationResource>(`/applications/${encodeURIComponent(id)}`, payload)).data
   },
-  async replaceCredential(id: string, payload: ReplaceApplicationCredentialResource): Promise<ApplicationResource> {
-    return (await httpClient.put<ApplicationResource>(`/applications/${encodeURIComponent(id)}/credential`, payload)).data
+  async generateToken(id: string): Promise<GeneratedToken> {
+    return (await httpClient.post<GeneratedToken>(`/applications/${encodeURIComponent(id)}/token`)).data
   },
   async check(id: string): Promise<ApplicationResource> {
     return (await httpClient.post<ApplicationResource>(`/applications/${encodeURIComponent(id)}/connection-checks`)).data

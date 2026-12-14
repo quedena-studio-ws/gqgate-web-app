@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import { toApiError } from '@/shared/http/httpClient'
 import { auditService } from '../services/auditService'
-import { actionOptions, resultOptions, type AuditApplicationResource, type AuditEventResource, type AuditFilters, type FilterKey } from '../types/AuditEvent'
+import { actionLabels, resultOptions, type AuditApplicationResource, type AuditEventResource, type AuditFilters, type FilterKey } from '../types/AuditEvent'
 const keys: (keyof AuditFilters)[] = ['from', 'to', 'actorId', 'applicationId', 'action', 'result']
 function integer(value: string, fallback: number, min: number, max: number) {
   const number = Number(value)
@@ -68,12 +68,12 @@ export function useAudit() {
   }
   const rows = computed(() => events.value.map(event => {
     const application = applications.value.find(app => app.id === event.applicationId)?.name ?? event.applicationId
-    const action = actionOptions.find(option => option.value === event.action)?.label ?? event.action
+    const action = actionLabels[event.action] ?? event.action
     const isChange = event.sourceContext === 'assignments' && /^(ASSIGN|REMOVE)_(INTENT|RESULT|RECONCILIATION)$/.test(event.action)
     const verb = event.action.startsWith('ASSIGN_') ? 'Asignar' : 'Retirar'
     const title = isChange && event.action.endsWith('_RESULT') ? `${verb} ${event.remoteRoleId ?? ''} a ${event.remoteUserId ?? ''}` : action
     const tone: 'success' | 'warning' | 'danger' | 'neutral' = ['CONFIRMED', 'SATISFACTORY', 'VERIFIED_DESIRED'].includes(event.result) ? 'success' : ['REJECTED', 'FAILED', 'DIFFERENT'].includes(event.result) ? 'danger' : ['UNCERTAIN', 'PREPARED', 'UNVERIFIABLE'].includes(event.result) ? 'warning' : 'neutral'
-    return { id: event.id, title, subtitle: [event.actorId, application, event.remoteUserId].filter(Boolean).join(' · '), actor: event.actorId, initials: event.actorId.slice(0, 2).toUpperCase(), time: formatTimestamp(event.occurredAt), result: resultOptions.find(option => option.value === event.result)?.label ?? event.result, tone, correlationId: event.correlationId, changeId: isChange ? event.correlationId : null }
+    return { id: event.id, title, subtitle: [event.actorId, application, event.remoteUserId].filter(Boolean).join(', '), actor: event.actorId, initials: event.actorId.slice(0, 2).toUpperCase(), time: formatTimestamp(event.occurredAt), result: resultOptions.find(option => option.value === event.result)?.label ?? event.result, tone, correlationId: event.correlationId, changeId: isChange ? event.correlationId : null }
   }))
   return { filters, page, size, rows, totalElements, totalPages, loading, error, optionsError, dateLabel, actorOptions, applicationOptions, initialize, load, loadOptions, applyFilter, applyRange, clearFilters, setPage }
 }

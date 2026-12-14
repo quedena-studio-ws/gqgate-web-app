@@ -14,6 +14,8 @@ export interface ApplicationResource {
   writeTimeout: string
   status: 'ENABLED' | 'DISABLED'
   verified: boolean
+  tokenConfigured: boolean
+  tokenGeneratedAt: string | null
   lastCheck: LastCheckResource | null
 }
 export interface UpdateApplicationResource {
@@ -25,7 +27,11 @@ export interface UpdateApplicationResource {
 }
 export interface RegisterApplicationResource extends UpdateApplicationResource {
   code: string
-  credential: string
 }
-export interface ReplaceApplicationCredentialResource { credential: string }
+export interface GeneratedToken {
+  tokenSha256: string
+  environmentVariable: string
+  generatedAt: string
+  application: ApplicationResource
+}
 export interface SetApplicationAdministrationResource { enabled: boolean }
