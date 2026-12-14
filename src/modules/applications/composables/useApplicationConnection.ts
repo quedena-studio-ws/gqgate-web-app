@@ -26,7 +26,7 @@ export function useApplicationConnection() {
     const time = new Intl.DateTimeFormat('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date)
     return `Generado el ${day} a las ${time}. GQ Gate lo guarda cifrado y no lo muestra.`
   })
-  const hashInstructions = computed(() => `Crea en ${data.value?.name} la variable de entorno ${generatedToken.value?.environmentVariable} y pega este hash como valor. Luego reinicia la aplicación y usa Comprobar conexión.`)
+  const hashInstructions = computed(() => `Crea en ${data.value?.name} la variable de entorno ${generatedToken.value?.environmentVariable} y pega este hash como valor. Luego reinicia la aplicación y usa Comprobar y habilitar.`)
   const disableOpen = ref(false)
   const status = computed(() => {
     if (!data.value) return { label: '', tone: 'neutral' as const }
