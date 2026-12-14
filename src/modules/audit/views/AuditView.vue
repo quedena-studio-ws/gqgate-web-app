@@ -22,14 +22,14 @@ onMounted(() => { void initialize(); void loadOptions() })
     <AuditFilter label="Fecha" :value="dateLabel" :options="[{ value: 'week', label: 'Últimos 7 días' }, { value: 'custom', label: filters.from && filters.to ? dateLabel : 'Elegir periodo' }]" @select="select" />
     <AuditFilter label="Actor" :value="filters.actorId" :options="actorOptions" @select="applyFilter('actorId', $event)" />
     <AuditFilter label="Aplicación" :value="filters.applicationId" :options="applicationOptions" @select="applyFilter('applicationId', $event)" />
-    <AuditFilter label="Tipo de operación" title="Acción" :value="filters.action" :options="actionOptions.slice(0, 4)" @select="applyFilter('action', $event)" />
+    <AuditFilter label="Tipo de operación" title="Acción" :value="filters.action" :options="actionOptions.slice(0, 6)" @select="applyFilter('action', $event)" />
     <AuditFilter label="Resultado" :value="filters.result" :options="resultOptions.slice(0, 5)" @select="applyFilter('result', $event)" />
   </div>
   <GNotice v-if="optionsError" tone="warning" class="mb-4">{{ optionsError }}</GNotice>
   <GNotice v-if="error" tone="danger">{{ error }}<GButton variant="ghost" @click="load">Reintentar</GButton></GNotice>
   <p v-else-if="loading" role="status" class="py-16 text-center text-body-l text-text-secondary">Cargando eventos…</p>
   <template v-else-if="rows.length">
-    <p class="mb-2 text-label-s text-text-secondary">{{ totalElements }} EVENTOS · MÁS RECIENTES PRIMERO</p>
+    <p class="mb-2 text-label-s text-text-secondary">{{ totalElements }} EVENTOS, MÁS RECIENTES PRIMERO</p>
     <ul aria-label="Eventos de auditoría">
       <li v-for="row in rows" :key="row.id" class="flex min-h-[72px] flex-wrap items-center gap-6 border-b border-border-subtle px-4 py-3 md:flex-nowrap">
         <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-container text-label-m text-text-secondary">{{ row.initials }}</span>
