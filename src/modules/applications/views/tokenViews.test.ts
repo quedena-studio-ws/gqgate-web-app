@@ -110,10 +110,15 @@ it('renders configured visits without any hash recovery control', async () => {
   expect(screen.queryByText('Mostrar hash')).toBeNull()
   expect(screen.queryByRole('textbox', { name: 'Hash SHA-256 del token' })).toBeNull()
 })
-it('describes administration disabling in the regeneration action', async () => {
+it('offers regeneration next to the token field and describes administration disabling', async () => {
   vi.mocked(applicationsService.get).mockResolvedValue(generated.application)
   await mount()
-  expect(screen.getByText('Crea un token nuevo, invalida el actual y deshabilita la administración hasta que actualices el hash.')).toBeInTheDocument()
+  const tokenSection = screen.getByRole('region', { name: 'Token de integración' })
+  const regenerate = within(tokenSection).getByRole('button', { name: 'Regenerar token' })
+  expect(within(tokenSection).getByRole('textbox', { name: 'Token de integración' }).closest('div')?.parentElement).toBe(regenerate.parentElement)
+  expect(regenerate).toHaveAccessibleDescription('Regenerarlo invalida el token actual y deshabilita la administración hasta que configures el nuevo hash en Payroll.')
+  expect(screen.getAllByRole('button', { name: 'Regenerar token' })).toHaveLength(1)
+  expect(screen.queryByText('Crea un token nuevo, invalida el actual y deshabilita la administración hasta que actualices el hash.')).toBeNull()
 })
 it('gates connected regeneration on the exact application code and displays the danger warning', async () => {
   vi.mocked(applicationsService.get).mockResolvedValue({ ...generated.application, verified: true, lastCheck: { status: 'SATISFACTORY', reason: null, checkedAt: generated.generatedAt, roleCardinality: 'MULTIPLE' } })
