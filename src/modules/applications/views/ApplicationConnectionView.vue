@@ -73,8 +73,12 @@ async function confirmGeneration() {
         </div>
         <template v-else>
           <div class="grid gap-3">
-            <div class="flex min-h-[46px] items-center gap-2 rounded-md border border-border-outline px-3 focus-within:shadow-glow-primary"><GIcon name="key" /><input aria-label="Token de integración" :value="'•'.repeat(32)" readonly class="min-w-0 flex-1 bg-transparent text-mono-m outline-none" /></div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex min-h-[46px] min-w-[240px] flex-1 items-center gap-2 rounded-md border border-border-outline px-3 focus-within:shadow-glow-primary"><GIcon name="key" /><input aria-label="Token de integración" :value="'•'.repeat(32)" readonly class="min-w-0 flex-1 bg-transparent text-mono-m outline-none" /></div>
+              <GButton variant="secondary" icon="autorenew" :disabled="loading || generating" aria-describedby="integration-token-regenerate-hint" @click="openRegenerate">Regenerar token</GButton>
+            </div>
             <p class="text-body-m text-text-secondary">{{ generatedAtText || 'GQ Gate lo guarda cifrado y no lo muestra.' }}</p>
+            <p id="integration-token-regenerate-hint" class="text-body-m text-text-secondary">Regenerarlo invalida el token actual y deshabilita la administración hasta que configures el nuevo hash en {{ data.name }}.</p>
           </div>
           <div v-if="generatedToken" class="mt-6 border-t border-border-subtle pt-4">
             <button type="button" :aria-expanded="hashOpen" :aria-controls="hashPanelId" class="inline-flex items-center gap-2 rounded-sm py-2 text-label-l focus-visible:outline-none focus-visible:shadow-glow-primary" @click="hashOpen = !hashOpen">Hash para la aplicación<GIcon :name="hashOpen ? 'expand_less' : 'expand_more'" /></button>
@@ -96,7 +100,6 @@ async function confirmGeneration() {
       <div v-if="data.lastCheck?.roleCardinality === 'SINGLE'" class="mt-8"><p class="text-body-m text-text-secondary">Cardinalidad</p><p class="mt-1 text-body-l">Un rol por usuario</p></div>
       <section class="mt-8"><h2 class="mb-2 text-label-s text-text-secondary">Gestionar</h2>
         <GListRow class="!border-b !py-3" title="Editar configuración" subtitle="Cambia el nombre, la dirección o el tipo de conexión. El código se conserva."><template #actions><GButton variant="secondary" size="sm" @click="router.push({ name: 'application-edit', params: { applicationId: data.id } })">Editar configuración</GButton></template></GListRow>
-        <GListRow v-if="data.tokenConfigured" class="!border-b !py-3" title="Regenerar token" subtitle="Crea un token nuevo, invalida el actual y deshabilita la administración hasta que actualices el hash."><template #actions><GButton variant="secondary" size="sm" :disabled="loading" @click="openRegenerate">Regenerar token</GButton></template></GListRow>
         <GListRow v-if="!disabled" class="!border-b !py-3" title="Deshabilitar administración" subtitle="Bloquea consultas y cambios desde GQ Gate. No revoca roles ni desactiva usuarios en la aplicación."><template #actions><GButton variant="danger-ghost" size="sm" @click="disableOpen = true">Deshabilitar administración</GButton></template></GListRow>
       </section>
       <GModal :open="regenerateOpen" :title="`¿Regenerar el token de ${data.name}?`" @close="closeRegenerate">
