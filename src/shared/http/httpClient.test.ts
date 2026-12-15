@@ -56,3 +56,10 @@ describe('cookie HTTP client', () => {
   expect(calls.map(c=>c.url)).toEqual(['/authentication/csrf','/accepted'])
  })
 })
+
+it('maps ProblemDetail errors objects to field errors', async () => {
+  const { toApiError: map } = await import('./httpClient')
+  const axios = (await import('axios')).default
+  const error = new axios.AxiosError('Bad', 'ERR', undefined, undefined, { status: 400, data: { title: 'Bad Request', detail: 'Invalid action fields', errors: { name: 'Ya existe' } }, statusText: '', headers: {}, config: {} as never })
+  expect(map(error)).toEqual({ status: 400, title: 'Bad Request', detail: 'Invalid action fields', fieldErrors: { name: 'Ya existe' } })
+})

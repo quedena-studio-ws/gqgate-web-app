@@ -10,7 +10,7 @@ import GPagination from '@/shared/components/GPagination.vue'
 import { useDirectory } from '../composables/useDirectory'
 import { formatDate } from '../composables/useChangePresentation'
 const route = useRoute(); const router = useRouter()
-const tab = computed<string>({ get: () => route.name === 'application-roles' ? 'roles' : 'users', set: value => { void router.push({ name: value === 'connection' ? 'application-connection' : value === 'roles' ? 'application-roles' : 'application-users', params: { applicationId: route.params.applicationId } }) } })
+const tab = computed<string>({ get: () => route.name === 'application-roles' ? 'roles' : 'users', set: value => { void router.push({ name: value === 'connection' ? 'application-connection' : value === 'console' ? 'application-console' : value === 'roles' ? 'application-roles' : 'application-users', params: { applicationId: route.params.applicationId } }) } })
 const { application, data, users, range, roles, loading, error, query, page, status, load, setPage } = useDirectory(() => String(route.params.applicationId), tab)
 const lastCheck = computed(() => application.value?.lastCheck ? `${formatDate(application.value.lastCheck.checkedAt)}, ${application.value.lastCheck.status === 'SATISFACTORY' ? 'correcta' : application.value.lastCheck.status === 'FAILED' ? 'con falla' : 'sin verificar'}` : undefined)
 onMounted(load)
