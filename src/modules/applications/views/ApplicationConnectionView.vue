@@ -22,7 +22,7 @@ onBeforeRouteLeave(clearSensitive)
 watch(() => route.params.applicationId, id => { if (typeof id === 'string') void load(id) }, { immediate: true })
 function navigateTab(tab: string) {
   if (tab === 'connection' || !data.value || disabled.value) return
-  void router.push({ name: tab === 'users' ? 'application-users' : 'application-roles', params: { applicationId: data.value.id } })
+  void router.push({ name: tab === 'users' ? 'application-users' : tab === 'console' ? 'application-console' : 'application-roles', params: { applicationId: data.value.id } })
 }
 async function confirmDisable() {
   if (await disable()) toast.show('Administración deshabilitada', 'info', `${data.value?.name} ya no se administra desde GQ Gate. Sus roles no cambiaron.`)

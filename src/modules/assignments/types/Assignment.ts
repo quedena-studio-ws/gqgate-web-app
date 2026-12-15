@@ -1,4 +1,4 @@
-export interface RemoteUser { id: string; displayName: string; email: string }
+export interface RemoteUser { id: string; displayName: string | null; email: string | null }
 export interface RemoteRole { id: string; name: string; description: string | null; permissions: string[] }
 export interface Page<T> { content: T[]; page: number; size: number; totalElements: number; totalPages: number }
 export interface LastCheckResource { status: string; reason: string | null; checkedAt: string; roleCardinality: string | null }

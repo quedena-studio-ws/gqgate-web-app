@@ -71,7 +71,8 @@ export function useAudit() {
     const action = actionLabels[event.action] ?? event.action
     const isChange = event.sourceContext === 'assignments' && /^(ASSIGN|REMOVE)_(INTENT|RESULT|RECONCILIATION)$/.test(event.action)
     const verb = event.action.startsWith('ASSIGN_') ? 'Asignar' : 'Retirar'
-    const title = isChange && event.action.endsWith('_RESULT') ? `${verb} ${event.remoteRoleId ?? ''} a ${event.remoteUserId ?? ''}` : action
+    const consoleDetail = event.sourceContext === 'console' && event.detail ? event.detail.replace(/^resource=(\S+) action=(\S+)(?: item=.*)?$/, '$2 en $1') : null
+    const title = isChange && event.action.endsWith('_RESULT') ? `${verb} ${event.remoteRoleId ?? ''} a ${event.remoteUserId ?? ''}` : consoleDetail ? `${action}: ${consoleDetail}` : action
     const tone: 'success' | 'warning' | 'danger' | 'neutral' = ['CONFIRMED', 'SATISFACTORY', 'VERIFIED_DESIRED'].includes(event.result) ? 'success' : ['REJECTED', 'FAILED', 'DIFFERENT'].includes(event.result) ? 'danger' : ['UNCERTAIN', 'PREPARED', 'UNVERIFIABLE'].includes(event.result) ? 'warning' : 'neutral'
     return { id: event.id, title, subtitle: [event.actorId, application, event.remoteUserId].filter(Boolean).join(', '), actor: event.actorId, initials: event.actorId.slice(0, 2).toUpperCase(), time: formatTimestamp(event.occurredAt), result: resultOptions.find(option => option.value === event.result)?.label ?? event.result, tone, correlationId: event.correlationId, changeId: isChange ? event.correlationId : null }
   }))
