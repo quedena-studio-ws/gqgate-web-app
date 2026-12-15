@@ -7,7 +7,7 @@ export interface ApiError {
   fieldErrors?: Record<string, string>
 }
 interface CsrfResource { headerName: string; token: string }
-interface ProblemDetail { title?: string; detail?: string; fieldErrors?: Record<string, string> }
+interface ProblemDetail { title?: string; detail?: string; fieldErrors?: Record<string, string>; errors?: Record<string, string> }
 
 export const httpClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? '/api/v1',
@@ -40,6 +40,10 @@ httpClient.interceptors.request.use(async (config) => {
   return config
 })
 
+function isStringRecord(value: unknown): value is Record<string, string> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value) && Object.values(value).every(item => typeof item === 'string')
+}
+
 export function toApiError(error: unknown): ApiError {
   if (typeof error === 'object' && error !== null && 'status' in error && typeof error.status === 'number' && !axios.isAxiosError(error)) {
     return {
@@ -56,7 +60,7 @@ export function toApiError(error: unknown): ApiError {
       status,
       title: typeof problem?.title === 'string' ? problem.title : status ? 'Request failed' : 'Network error',
       detail: typeof problem?.detail === 'string' ? problem.detail : error.message,
-      ...(problem?.fieldErrors ? { fieldErrors: problem.fieldErrors } : {}),
+      ...(problem?.fieldErrors ? { fieldErrors: problem.fieldErrors } : isStringRecord(problem?.errors) ? { fieldErrors: problem.errors } : {}),
     }
   }
   return { status: 0, title: 'Request failed', detail: error instanceof Error ? error.message : 'Unknown error' }

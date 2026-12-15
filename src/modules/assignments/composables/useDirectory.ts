@@ -9,7 +9,11 @@ export function useDirectory(applicationId: () => string, tab: Ref<string>) {
   const loading = ref(false)
   const error = ref<ApiError | null>(null)
   const query = ref('')
-  const users = computed(() => data.value?.content.map(user => ({ ...user, initials: user.displayName.split(/\s+/).slice(0, 2).map(part => part[0]).join('') })) ?? [])
+  // The STANDARD contract allows a null displayName (and email); fall back so the list never breaks.
+  const users = computed(() => data.value?.content.map(user => {
+    const label = user.displayName ?? user.email ?? user.id
+    return { ...user, displayName: label, initials: label.split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() ?? '').join('') }
+  }) ?? [])
   const range = computed(() => data.value ? `Mostrando ${data.value.page * data.value.size + 1}–${data.value.page * data.value.size + data.value.content.length} de ${data.value.totalElements} usuarios` : '')
   const page = ref(0)
   let generation = 0

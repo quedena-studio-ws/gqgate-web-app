@@ -32,6 +32,13 @@ describe('directory', () => {
     expect(service.listUsers).toHaveBeenLastCalledWith('app', 'Lucía', 0, 8)
     expect(vm.page.value).toBe(0); scope.stop(); vi.useRealTimers()
   })
+  it('lists users without a display name using their email or id', async () => {
+    vi.mocked(service.listUsers).mockResolvedValueOnce({ content: [{ id: 'u1', displayName: null, email: 'ana@e2e.local' }, { id: 'u2', displayName: null, email: null }], page: 0, size: 8, totalElements: 2, totalPages: 1 })
+    const scope = effectScope(); const vm = scope.run(() => useDirectory(() => 'app', ref('users')))!
+    await vm.load()
+    expect(vm.users.value.map(user => [user.displayName, user.initials])).toEqual([['ana@e2e.local', 'A'], ['u2', 'U']])
+    scope.stop()
+  })
   it('keeps the independently loaded application header on an initial directory failure', async () => {
     vi.mocked(service.listUsers).mockRejectedValueOnce({ status: 504, detail: 'Timed out' })
     const scope = effectScope(); const vm = scope.run(() => useDirectory(() => 'app', ref('users')))!
