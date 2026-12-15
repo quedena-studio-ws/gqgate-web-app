@@ -5,7 +5,7 @@ export type FieldType = 'TEXT' | 'NUMBER' | 'DATE' | 'DATETIME' | 'BOOLEAN' | 'E
 export interface ConsoleMetric { id: string; title: string; subtitle: string | null; section: string | null; widget: Widget; unit: Unit; currency: string | null; period: boolean }
 export interface ConsoleColumn { id: string; label: string; type: ColumnType }
 export interface ConsoleField { id: string; label: string; type: FieldType; required: boolean; options: string[] }
-export interface ConsoleAction { id: string; title: string; scope: 'COLLECTION' | 'ITEM'; danger: boolean; confirmation: string | null; fields: ConsoleField[] }
+export interface ConsoleAction { id: string; title: string; scope: 'COLLECTION' | 'ITEM'; danger: boolean; confirmation: string | null; fields: ConsoleField[]; availableWhen?: { column: string; values: string[] } | null }
 export interface ConsoleResource { id: string; title: string; subtitle: string | null; searchable: boolean; columns: ConsoleColumn[]; actions: ConsoleAction[] }
 export interface ConsoleCatalog { available: boolean; metrics: ConsoleMetric[]; resources: ConsoleResource[] }
 export type CellValue = string | number | boolean | null
