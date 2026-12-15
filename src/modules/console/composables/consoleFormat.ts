@@ -1,4 +1,9 @@
-import type { CellValue, ColumnType, Unit } from '../types/Console'
+import type { CellValue, ColumnType, ConsoleAction, ResourceRow, Unit } from '../types/Console'
+/** Catalog visibility uses raw values, never localized cell formatting. */
+export function isActionAvailable(action: ConsoleAction, row: ResourceRow): boolean {
+  const rule = action.availableWhen
+  return rule == null || rule.values.includes(String(row.values[rule.column] ?? ''))
+}
 const LIMA = 'America/Lima'
 export function formatNumber(value: number | null | undefined, unit: Unit, currency: string | null): string {
   if (value === null || value === undefined) return 'Sin dato'

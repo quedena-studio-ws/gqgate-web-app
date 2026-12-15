@@ -12,7 +12,7 @@ import ActionDialog from './ActionDialog.vue'
 const props = defineProps<{ applicationId: string; resource: ConsoleResource }>()
 const toast = useToast()
 const vm = useResource(() => props.applicationId, () => props.resource)
-const { data, loading, error, query, range, request, sending, outcome, requestError, collectionActions, itemActions } = vm
+const { data, loading, error, query, range, request, sending, outcome, requestError, collectionActions, itemActions, actionsFor } = vm
 const subject = computed(() => request.value?.row ? String(request.value.row.values[props.resource.columns[0]!.id] ?? request.value.row.id) : null)
 async function submit(fields: Record<string, FieldValue>) {
   const result = await vm.submit(fields)
@@ -30,7 +30,7 @@ onMounted(vm.load)
       <p v-if="!data.content.length" class="py-8 text-center text-body-l text-text-secondary">{{ query ? `Ningún registro coincide con «${query}».` : 'No hay registros.' }}</p>
       <div v-else class="overflow-x-auto rounded-lg border border-border-subtle bg-surface-card">
         <table class="w-full text-left text-body-m"><thead><tr><th v-for="column in resource.columns" :key="column.id" class="border-b border-border-subtle px-4 py-3 text-label-m text-text-secondary">{{ column.label }}</th><th v-if="itemActions.length" class="border-b border-border-subtle px-4 py-3"><span class="sr-only">Acciones</span></th></tr></thead>
-          <tbody><tr v-for="row in data.content" :key="row.id"><td v-for="column in resource.columns" :key="column.id" class="border-b border-border-subtle px-4 py-3"><GStatusDot v-if="column.type === 'STATUS'" :label="formatCell(row.values[column.id] ?? null, column.type)" /><template v-else>{{ formatCell(row.values[column.id] ?? null, column.type) }}</template></td><td v-if="itemActions.length" class="border-b border-border-subtle px-4 py-3 text-right"><div class="flex justify-end gap-2"><GButton v-for="action in itemActions" :key="action.id" size="sm" :variant="action.danger ? 'danger-ghost' : 'secondary'" :aria-label="`${action.title}: ${formatCell(row.values[resource.columns[0]!.id] ?? row.id, 'TEXT')}`" @click="vm.open(action, row)">{{ action.title }}</GButton></div></td></tr></tbody></table>
+          <tbody><tr v-for="row in data.content" :key="row.id"><td v-for="column in resource.columns" :key="column.id" class="border-b border-border-subtle px-4 py-3"><GStatusDot v-if="column.type === 'STATUS'" :label="formatCell(row.values[column.id] ?? null, column.type)" /><template v-else>{{ formatCell(row.values[column.id] ?? null, column.type) }}</template></td><td v-if="itemActions.length" class="border-b border-border-subtle px-4 py-3 text-right"><div v-if="actionsFor(row).length" class="flex justify-end gap-2"><GButton v-for="action in actionsFor(row)" :key="action.id" size="sm" :variant="action.danger ? 'danger-ghost' : 'secondary'" :aria-label="`${action.title}: ${formatCell(row.values[resource.columns[0]!.id] ?? row.id, 'TEXT')}`" @click="vm.open(action, row)">{{ action.title }}</GButton></div></td></tr></tbody></table>
       </div>
       <div v-if="data.totalPages > 1 || data.content.length" class="mt-4 flex flex-wrap items-center justify-between gap-4"><p class="text-body-m text-text-secondary">{{ range }}</p><GPagination :page="data.page" :total-pages="data.totalPages" :loading="loading" @update:page="vm.setPage" /></div>
     </template>
