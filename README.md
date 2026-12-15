@@ -78,7 +78,7 @@ MVVM follows `qs-vue-frontend`:
   accepts/emits **zero-based** pages; displayed pages are one-based (empty: 0 of 0).
   Modals emit close/primary/secondary, close on scrim/Esc, trap Tab and restore focus.
   `GTabs` uses `v-model`; `GAppContextHeader` uses `v-model:tab` with
-  `connection | users | roles`. Door cards emit `select`, and never fabricate counts.
+  `connection | users | roles | console`. Door cards emit `select`, and never fabricate counts.
 - Toasts: install `createToastPlugin()` once per app and mount `GToast`; call
   `useToast().show(message, tone, description?)`. Tones: success/info/warning/danger.
   Toasts sit bottom-right and dismiss at 3000ms.
