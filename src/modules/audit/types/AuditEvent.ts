@@ -37,6 +37,8 @@ export const actionOptions: AuditOption[] = [
   { value: 'APPLICATION_UPDATED', label: 'Editar aplicación' },
   { value: 'APPLICATION_ADMINISTRATION_ENABLE_REQUESTED', label: 'Habilitar administración' },
   { value: 'APPLICATION_ADMINISTRATION_DISABLED', label: 'Deshabilitar administración' },
+  { value: 'CONSOLE_ACTION', label: 'Acción de consola' },
+  { value: 'CONSOLE_ACTION_REQUESTED', label: 'Preparar acción de consola' },
 ]
 export const actionLabels: Readonly<Record<string, string>> = {
   ...Object.fromEntries(actionOptions.map(option => [option.value, option.label])),
