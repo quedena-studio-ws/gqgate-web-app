@@ -17,3 +17,8 @@ it('formats values by unit and column type', () => {
 it('sends datetime fields with the Lima offset', () => {
   expect(limaDateTime('2026-12-15T10:30')).toBe('2026-12-15T10:30:00-05:00')
 })
+it('rounds the axis maximum up to 1, 2, 2.5 or 5 times a power of ten', async () => {
+  const { niceMax, formatDayLong } = await import('./consoleFormat')
+  expect([0, 1, 3, 7, 11, 23, 240].map(niceMax)).toEqual([1, 1, 5, 10, 20, 25, 250])
+  expect(formatDayLong('2026-12-06')).toBe('dom 06/12/2026')
+})
