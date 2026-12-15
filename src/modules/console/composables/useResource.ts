@@ -2,6 +2,7 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 import { toApiError, type ApiError } from '@/shared/http/httpClient'
 import { consoleService as service } from '../services/consoleService'
 import type { ActionOutcome, ConsoleAction, ConsoleResource, FieldValue, ResourcePage, ResourceRow } from '../types/Console'
+import { isActionAvailable } from './consoleFormat'
 const PAGE_SIZE = 10
 export interface ActionRequest { action: ConsoleAction; row: ResourceRow | null; key: string }
 function newKey(): string {
@@ -21,6 +22,9 @@ export function useResource(applicationId: () => string, resource: () => Console
   let timer: ReturnType<typeof setTimeout> | undefined
   const collectionActions = computed(() => resource().actions.filter(action => action.scope === 'COLLECTION'))
   const itemActions = computed(() => resource().actions.filter(action => action.scope === 'ITEM'))
+  function actionsFor(row: ResourceRow): ConsoleAction[] {
+    return itemActions.value.filter(action => isActionAvailable(action, row))
+  }
   const range = computed(() => data.value && data.value.totalElements ? `Mostrando ${data.value.page * data.value.size + 1}–${data.value.page * data.value.size + data.value.content.length} de ${data.value.totalElements}` : '')
   async function load() {
     const current = ++generation
@@ -57,5 +61,5 @@ export function useResource(applicationId: () => string, resource: () => Console
     timer = setTimeout(() => { page.value = 0; void load() }, 300)
   })
   onScopeDispose(() => { generation++; clearTimeout(timer) })
-  return { data, loading, error, query, page, range, request, sending, outcome, requestError, collectionActions, itemActions, load, setPage, open, close, submit }
+  return { data, loading, error, query, page, range, request, sending, outcome, requestError, collectionActions, itemActions, actionsFor, load, setPage, open, close, submit }
 }
