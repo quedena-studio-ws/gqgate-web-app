@@ -40,3 +40,17 @@ export function defaultPeriod(now = new Date()) {
 export function limaDateTime(local: string): string {
   return local.length === 16 ? `${local}:00-05:00` : `${local}-05:00`
 }
+/** Day with its weekday, e.g. "sáb 06/12/2026"; dates are calendar days, so no time zone shift. */
+export function formatDayLong(value: string): string {
+  const date = new Date(`${value}T12:00:00Z`)
+  if (Number.isNaN(date.getTime())) return value
+  const weekday = new Intl.DateTimeFormat('es-PE', { timeZone: 'UTC', weekday: 'short' }).format(date).replace('.', '')
+  return `${weekday} ${formatDay(value)}`
+}
+/** Smallest "nice" axis maximum (1, 2, 2.5 or 5 times a power of ten) at or above the value. */
+export function niceMax(value: number): number {
+  if (!Number.isFinite(value) || value <= 0) return 1
+  const power = 10 ** Math.floor(Math.log10(value))
+  for (const step of [1, 2, 2.5, 5, 10]) if (step * power >= value) return step * power
+  return 10 * power
+}
